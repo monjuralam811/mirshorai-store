@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mirshorai Store - Smart Grocery & Stock App</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231d4ed8'/%3E%3Cstop offset='100%25' stop-color='%23db2777'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M20 22h24l-2.5 24h-19L20 22z' fill='%23ffffff'/%3E%3Cpath d='M25 22v-4a7 7 0 0 1 14 0v4' fill='none' stroke='%23fde047' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='28' cy='33' r='2.5' fill='%2316a34a'/%3E%3Ccircle cx='36' cy='33' r='2.5' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e1b4b;
+      --vibrant: #db2777;
+      --vibrant-soft: #fdf2f8;
+      --accent: #f59e0b;
+      --accent-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary), var(--vibrant));
+      color: #ffffff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 14px rgba(30, 27, 75, 0.25);
+      border-bottom: 3px solid var(--accent);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .app-logo-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 2px solid #fde047;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    }
+    .brand h1 { margin: 0; font-size: 1.45rem; letter-spacing: 0.3px; color: #ffffff; }
+    .brand p { margin: 2px 0 0; font-size: 0.85rem; color: #f8fafc; }
+    .brand p strong { color: #fde047; }
+    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Top Live Item & Rate Ticker Bar */
+    .live-ticker-wrap {
+      background: var(--primary-dark);
+      color: #ffffff;
+      border-bottom: 2px solid var(--accent);
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 8px 0;
+      display: flex;
+      align-items: center;
+    }
+    .ticker-badge {
+      background: var(--vibrant);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-left: 14px;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+    .ticker-track {
+      display: inline-block;
+      padding-left: 20px;
+      animation: tickerScroll 28s linear infinite;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+    .ticker-chip {
+      display: inline-block;
+      margin-right: 22px;
+      color: #fde047;
+    }
+    .ticker-chip span { color: #ffffff; }
+    @keyframes tickerScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .status-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-open { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .status-closed { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .status-open .dot { background: #16a34a; }
+    .status-closed .dot { background: #dc2626; }
+
+    .mode-tabs { display: flex; gap: 6px; background: rgba(255,255,255,0.18); padding: 4px; border-radius: 8px; }
+    .mode-btn {
+      border: none; padding: 7px 14px; border-radius: 6px; cursor: pointer;
+      font-weight: 700; font-size: 0.85rem; color: #ffffff; background: transparent;
+    }
+    .mode-btn.active { background: var(--accent); color: var(--primary-dark); }
+
+    .container { max-width: 1150px; margin: 18px auto; padding: 0 14px 40px; }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+    .card h2, .card h3 { margin-top: 0; color: var(--primary); }
+
+    .sub-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .sub-btn {
+      padding: 9px 15px; border: 1px solid var(--border); background: #ffffff;
+      border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.86rem; color: var(--text);
+    }
+    .sub-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--vibrant));
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 8px rgba(29, 78, 216, 0.25);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+
+    label { display: block; font-size: 0.83rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.92rem; background: #ffffff; color: var(--text);
+    }
+    input:focus, select:focus { outline: 2px solid rgba(219, 39, 119, 0.25); border-color: var(--vibrant); }
+
+    .btn {
+      padding: 9px 15px; border: none; border-radius: 8px; cursor: pointer;
+      font-weight: 700; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-vibrant { background: var(--vibrant); color: #ffffff; }
+    .btn-accent { background: var(--accent); color: var(--primary-dark); }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-outline { background: #ffffff; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 9px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #eff6ff; font-weight: 700; color: var(--primary-dark); }
+
+    .low-stock-row { background: var(--danger-bg) !important; }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.76rem; font-weight: 700; display: inline-block; }
+    .badge-red { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .badge-green { background: #dcfce7; color: #15803d; }
+    .badge-amber { background: var(--accent-soft); color: #92400e; border: 1px solid #fcd34d; }
+    .badge-pink { background: var(--vibrant-soft); color: var(--vibrant); border: 1px solid #f9a8d4; }
+
+    .stat-box {
+      background: #ffffff; border: 1px solid var(--border); border-left: 4px solid var(--vibrant);
+      border-radius: 10px; padding: 14px;
+    }
+    .stat-box .label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .stat-box .val { font-size: 1.35rem; font-weight: 800; margin-top: 4px; color: var(--primary-dark); }
+
+    .preview-box {
+      background: #eff6ff; border: 1px solid #93c5fd; padding: 10px 12px;
+      border-radius: 8px; font-size: 0.88rem; margin-top: 8px; color: var(--text);
+    }
+    .hidden { display: none !important; }
+    .closed-banner {
+      background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+      padding: 12px 16px; border-radius: 10px; margin-bottom: 14px; font-weight: 600;
+    }
+
+    /* Slide Showcase Section (Positioned Below Order & Cart) */
+    .ad-showcase {
+      background: linear-gradient(120deg, #ffffff, var(--vibrant-soft), #eff6ff);
+      border: 1px solid #f9a8d4;
+      border-left: 5px solid var(--vibrant);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 18px;
+      margin-bottom: 16px;
+    }
+    .slide-stage {
+      position: relative;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+    .slide-media-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 380px;
+      background: #f8fafc;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #e2e8f0;
+    }
+    .slide-media-box img,
+    .slide-media-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .slide-dots { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .slide-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      border: none; background: #cbd5e1; cursor: pointer; padding: 0;
+    }
+    .slide-dot.active { background: var(--vibrant); transform: scale(1.2); }
+
+    .ad-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .ad-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+    .ad-card img, .ad-card video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 160px;
+      object-fit: cover;
+      background: #f8fafc;
+      border-radius: 8px;
+    }
+    .ad-title { font-weight: 700; margin: 8px 0 3px; font-size: 0.95rem; color: var(--primary-dark); }
+    .ad-caption { font-size: 0.83rem; color: var(--muted); margin: 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="app-logo-badge" title="Mirshorai Store App Logo">
+      <svg width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18 22h28l-3 25H21L18 22z" fill="#ffffff"/>
+        <path d="M25 22v-4a7 7 0 0 1 14 0v4" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="27.5" cy="34" r="3" fill="#16a34a"/>
+        <circle cx="36.5" cy="34" r="3" fill="#f59e0b"/>
+      </svg>
+    </div>
+    <div>
+      <h1 id="hdrShopName">Mirshorai Store</h1>
+      <p>Admin: <strong id="hdrOwnerName">Mishkat</strong> | Smart Grocery & Stock System</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div id="liveStatusPill" class="status-pill status-open">
+      <span class="dot"></span> <span id="liveStatusText">দোকান খোলা আছে (OPEN)</span>
+    </div>
+    <div class="mode-tabs">
+      <button class="mode-btn active" id="btnCustomerMode" onclick="switchPortal('customer')">🛒 Customer Page</button>
+      <button class="mode-btn" id="btnAdminMode" onclick="openAdminGate()">🔐 Admin Panel</button>
+    </div>
+  </div>
+</header>
+
+<!-- Top Live Scrolling Item & Rate Ticker Bar -->
+<div id="topLiveTicker" class="live-ticker-wrap">
+  <div class="ticker-badge">🔴 LIVE RATE</div>
+  <div id="tickerContent" class="ticker-track"></div>
+</div>
+
+<div class="container">
+
+  <!-- ==================== CUSTOMER PORTAL ==================== -->
+  <div id="customerPortal">
+    <div id="customerClosedBanner" class="closed-banner hidden">
+      ⚠️ দোকান এখন বন্ধ আছে (CLOSED)। আপনি চাইলে অগ্রিম অর্ডার দিয়ে রাখতে পারেন, দোকান খুললে ডেলিভারি/প্রস্তুত করা হবে।
+    </div>
+
+    <div class="sub-nav">
+      <button class="sub-btn active" onclick="showCustTab('custOrderTab', this)">🛍️ বাজার অর্ডার করুন</button>
+      <button class="sub-btn" onclick="showCustTab('custDueTab', this)">📒 আমার হিসাব</button>
+    </div>
+
+    <div id="custOrderTab" class="grid-2">
+      <div class="card">
+        <h2>পণ্য সিলেক্ট করুন (Grocery Items)</h2>
+        <div style="margin-bottom: 10px;">
+          <input type="text" id="custSearchItem" placeholder="পণ্য খুঁজুন (যেমন: চাল, ডাল, তেল, চিনি)..." oninput="renderCustomerCatalog()" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>পণ্যের নাম</th>
+                <th>দর (Rate)</th>
+                <th>পরিমাণ (Qty)</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="custCatalogBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>আপনার অর্ডার লিস্ট (Cart)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>পণ্য</th>
+                <th>পরিমাণ</th>
+                <th>মোট</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="custCartBody"></tbody>
+          </table>
+        </div>
+        <p style="text-align:right; font-size:1.05rem; font-weight:700; color:var(--primary-dark);">সর্বমোট বিল: ৳ <span id="custCartTotal">0</span></p>
+        <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+
+        <div class="grid-2">
+          <div>
+            <label>আপনার নাম *</label>
+            <input type="text" id="ordCustName" placeholder="কাস্টমারের নাম" />
+          </div>
+          <div>
+            <label>মোবাইল নম্বর *</label>
+            <input type="tel" id="ordCustPhone" placeholder="01XXXXXXXXX" />
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <label>ডেলিভারি ধরন *</label>
+            <select id="ordType" onchange="toggleDeliveryAddr()">
+              <option value="Home Delivery">🚚 Home Delivery (বাসায় ডেলিভারি)</option>
+              <option value="Physically">🏪 Physically (দোকান থেকে নিব)</option>
+            </select>
+          </div>
+          <div id="ordAddrBox">
+            <label>ডেলিভারি ঠিকানা *</label>
+            <input type="text" id="ordAddress" placeholder="বাড়ি/রোড/এলাকা (যেমন: মিরসরাই সদর)" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label>নোট (ঐচ্ছিক)</label>
+          <input type="text" id="ordNote" placeholder="বিশেষ কোনো নির্দেশনা থাকলে লিখুন..." />
+        </div>
+        <button class="btn btn-vibrant" style="width:100%; justify-content:center; margin-top:14px;" onclick="submitCustomerOrder()">
+          ✅ অর্ডার কনফার্ম করুন
+        </button>
+      </div>
+    </div>
+
+    <div id="custDueTab" class="card hidden">
+      <h2>আমার হিসাব (Customer Self Account & Due)</h2>
+      <p style="color:var(--muted); font-size:0.88rem;">শুধুমাত্র আপনার নিজের মোবাইল নম্বর দিয়ে আপনার তারিখভিত্তিক বাকি ও জমার হিসাব দেখুন।</p>
+      <div style="display:flex; gap:10px; max-width:450px; margin-bottom:14px;">
+        <input type="tel" id="custDueLookupPhone" placeholder="আপনার মোবাইল নম্বর লিখুন (যেমন: 01811000000)" />
+        <button class="btn btn-primary" onclick="lookupCustomerSelfDue()">দেখুন</button>
+      </div>
+      <div id="custSelfDueResult"></div>
+    </div>
+
+    <!-- Live Photo/Video Slide Showcase Placed Below Order & Cart -->
+    <div id="customerAdsSection" class="ad-showcase hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h3 style="margin:0; color:var(--vibrant);">🎞️ লাইভ স্লাইড: পণ্যের ছবি ও ভিডিও (Live Slide)</h3>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button id="autoPlayToggleBtn" class="btn btn-success btn-sm" onclick="toggleAutoSlide()">⏯️ Auto Slide (4s): ON</button>
+          <span class="badge badge-pink">LIVE SLIDE</span>
+          <span id="slideCounterBadge" class="badge badge-amber">1 / 1</span>
+        </div>
+      </div>
+      <div id="customerSlideContainer" class="slide-stage"></div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN PANEL ==================== -->
+  <div id="adminPortal" class="hidden">
+    <div class="card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+      <div>
+        <strong>Admin Panel: <span id="admOwnerLabel">Mishkat</span> (<span id="admShopLabel">Mirshorai Store</span>)</strong>
+        <div style="font-size:0.82rem; color:var(--muted);">দোকান খোলা বা বন্ধ স্ট্যাটাস লাইভ পরিবর্তন করুন</div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <button id="toggleShopBtn" class="btn btn-success" onclick="toggleShopOpenClose()">🟢 দোকান এখন খোলা (বন্ধ করতে ক্লিক করুন)</button>
+        <button class="btn btn-outline btn-sm" onclick="switchPortal('customer')">লগআউট / Customer Page</button>
+      </div>
+    </div>
+
+    <div id="lowStockAlertBox" class="closed-banner hidden"></div>
+
+    <div class="sub-nav">
+      <button class="sub-btn active" onclick="showAdmTab('admOrdersTab', this)">📦 কাস্টমার অর্ডার & রিসিভ</button>
+      <button class="sub-btn" onclick="showAdmTab('admStockTab', this)">📊 স্টক ম্যানেজমেন্ট & ইন/আউট</button>
+      <button class="sub-btn" onclick="showAdmTab('admDueTab', this)">📒 বাকি কাস্টমার (Due Ledger)</button>
+      <button class="sub-btn" onclick="showAdmTab('admReorderTab', this)">🛒 রেট ও অর্ডার প্ল্যানার (Last 30d)</button>
+      <button class="sub-btn" onclick="showAdmTab('admAdsTab', this)">🎞️ Slide Photo / Video Setup</button>
+      <button class="sub-btn" onclick="showAdmTab('admAccountsTab', this)">💰 দৈনিক/মাসিক/বাৎসরিক হিসাব</button>
+      <button class="sub-btn" onclick="showAdmTab('admSettingsTab', this)">⚙️ Admin Settings</button>
+    </div>
+
+    <div id="admOrdersTab" class="card">
+      <h2>কাস্টমার অর্ডার লিস্ট & অর্ডার রিসিভ / ডেলিভারি</h2>
+      <p style="font-size:0.86rem; color:var(--muted);">অর্ডার রিসিভ/ইস্যু করার সময় প্রতিটি আইটেমের বর্তমান স্টক এবং <strong>দেওয়ার পর আর কয়টি/কত কেজি বাকি থাকবে</strong> তা লাইভ দেখা যাবে।</p>
+      <div id="adminOrdersList"></div>
+    </div>
+
+    <div id="admStockTab" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h3>➕ স্টক যোগ করুন (পণ্য ক্রয় / Stock In)</h3>
+          <div class="grid-2">
+            <div>
+              <label>পণ্য সিলেক্ট করুন</label>
+              <select id="stockInItem"></select>
+            </div>
+            <div>
+              <label>পরিমাণ (Qty)</label>
+              <input type="number" step="0.01" id="stockInQty" placeholder="যেমন: 50" />
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:10px;">
+            <div>
+              <label>ক্রয় দর (Purchase Rate)</label>
+              <input type="number" step="0.01" id="stockInRate" placeholder="প্রতি ইউনিট ক্রয়মূল্য" />
+            </div>
+            <div>
+              <label>তারিখ</label>
+              <input type="date" id="stockInDate" />
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:12px;" onclick="addStockIn()">স্টকে যোগ করুন</button>
+        </div>
+
+        <div class="card">
+          <h3>🆕 নতুন গ্রোসারি আইটেম যুক্ত করুন</h3>
+          <div class="grid-2">
+            <div>
+              <label>পণ্যের নাম *</label>
+              <input type="text" id="newItemName" placeholder="যেমন: মিনিকেট চাল" />
+            </div>
+            <div>
+              <label>একক (Unit) *</label>
+              <select id="newItemUnit">
+                <option value="kg">kg (কেজি)</option>
+                <option value="liter">liter (লিটার)</option>
+                <option value="pcs">pcs (পিস)</option>
+                <option value="pkt">pkt (প্যাকেট)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-3" style="margin-top:10px;">
+            <div>
+              <label>বিক্রয় দর (Sell Rate)</label>
+              <input type="number" step="0.01" id="newItemSell" placeholder="75" />
+            </div>
+            <div>
+              <label>শুরুর স্টক (Opening)</label>
+              <input type="number" step="0.01" id="newItemStock" placeholder="20" />
+            </div>
+            <div>
+              <label>Red Alert লেভেল</label>
+              <input type="number" id="newItemAlert" value="10" />
+            </div>
+          </div>
+          <button class="btn btn-success" style="margin-top:12px;" onclick="createNewItem()">নতুন আইটেম সেভ করুন</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📋 বর্তমান ক্লোজিং স্টক (Closing Stock & Red Alert Status)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>পণ্য</th>
+                <th>একক</th>
+                <th>ক্রয় দর</th>
+                <th>বিক্রয় দর</th>
+                <th>বর্তমান স্টক (Closing)</th>
+                <th>Alert লিমিট</th>
+                <th>স্ট্যাটাস</th>
+              </tr>
+            </thead>
+            <tbody id="adminStockTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="admDueTab" class="hidden">
+      <div class="card">
+        <h3>➕ কাস্টমার বাকি / জমা এন্ট্রি (Due & Collection)</h3>
+        <div class="grid-4">
+          <div>
+            <label>কাস্টমারের নাম *</label>
+            <input type="text" id="dueCustName" placeholder="নাম লিখুন" />
+          </div>
+          <div>
+            <label>মোবাইল নম্বর *</label>
+            <input type="tel" id="dueCustPhone" placeholder="01XXXXXXXXX" />
+          </div>
+          <div>
+            <label>এন্ট্রির ধরন *</label>
+            <select id="dueEntryType">
+              <option value="DUE">বাকি যোগ (Due Add)</option>
+              <option value="PAID">বাকি জমা / পরিশোধ (Payment)</option>
+            </select>
+          </div>
+          <div>
+            <label>টাকার পরিমাণ (৳) *</label>
+            <input type="number" step="0.01" id="dueAmount" placeholder="500" />
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <label>তারিখ</label>
+            <input type="date" id="dueDate" />
+          </div>
+          <div>
+            <label>বিবরণ / নোট</label>
+            <input type="text" id="dueNote" placeholder="যেমন: চাল ও তেল বাবদ বাকি / নগদ জমা" />
+          </div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="addDueTransaction()">হিসাব সংরক্ষণ করুন</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+          <h3>📒 সকল বাকি কাস্টমার তালিকা (মোট মার্কেট বাকি: ৳ <span id="totalMarketDue">0</span>)</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>কাস্টমারের নাম</th>
+                <th>মোবাইল</th>
+                <th>মোট বাকি</th>
+                <th>মোট জমা</th>
+                <th>বর্তমান ব্যালেন্স</th>
+                <th>বিস্তারিত</th>
+              </tr>
+            </thead>
+            <tbody id="adminDueSummaryBody"></tbody>
+          </table>
+        </div>
+        <div id="adminDueDetailBox" style="margin-top:14px;"></div>
+      </div>
+    </div>
+
+    <div id="admReorderTab" class="hidden">
+      <div class="card">
+        <h3>🏷️ পণ্যের দর পরিবর্তন & গত ১ মাসের (Last 30 Days) চাহিদা ও অর্ডার প্ল্যানার</h3>
+        <p style="font-size:0.86rem; color:var(--muted);">এখানে রেট পরিবর্তন করতে পারবেন, গত ৩০ দিনে কোন পণ্য কতটুকু লেগেছে তা দেখতে পারবেন এবং সহজেই <strong>Item Order লিস্ট</strong> তৈরি করতে পারবেন।</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>পণ্য</th>
+                <th>বর্তমান স্টক</th>
+                <th>গত ৩০ দিনে লেগেছে</th>
+                <th>সম্ভাব্য লাগতে পারে</th>
+                <th>বিক্রয় দর (Rate Edit)</th>
+                <th>অর্ডার পরিমাণ (Order Qty)</th>
+              </tr>
+            </thead>
+            <tbody id="reorderTableBody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="saveUpdatedRates()">💾 পরিবর্তিত রেট সেভ করুন</button>
+          <button class="btn btn-accent" onclick="generatePurchaseOrderList()">📋 Item Order লিস্ট তৈরি করুন</button>
+        </div>
+        <div id="generatedPOBox" style="margin-top:14px;"></div>
+      </div>
+    </div>
+
+    <div id="admAdsTab" class="hidden">
+      <div class="card">
+        <h3>🎞️ Slide Photo / Video Upload Setup (শুধুমাত্র Admin Panel থেকে)</h3>
+        <p style="font-size:0.86rem; color:var(--muted);">
+          একাধিক ছবি একসাথে সিলেক্ট করলে সবগুলো ছবিই ছোট ও পরিষ্কার সাইজে (<strong>800×450</strong>) অপ্টিমাইজ হয়ে Customer Page-এর নিচে স্লাইড আকারে দেখাবে।
+        </p>
+        <div class="grid-2">
+          <div>
+            <label>স্লাইড / পণ্যের শিরোনাম *</label>
+            <input type="text" id="adTitle" placeholder="যেমন: তাজা গ্রোসারি ও ডেইলি আইটেম স্লাইড" />
+          </div>
+          <div>
+            <label>মিডিয়ার ধরন *</label>
+            <select id="adMediaType">
+              <option value="image">🖼️ Picture / Photo (Slide Image)</option>
+              <option value="video">🎬 Video (Slide Video)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <label>এক বা একাধিক Photo / Video ফাইল সিলেক্ট করুন *</label>
+            <input type="file" id="adMediaFile" accept="image/*,video/*" multiple />
+          </div>
+          <div>
+            <label>সংক্ষিপ্ত বিবরণ / অফার নোট</label>
+            <input type="text" id="adCaption" placeholder="যেমন: আজকের বিশেষ অফার ও ফ্রেশ স্টক!" />
+          </div>
+        </div>
+        <button class="btn btn-vibrant" style="margin-top:12px;" onclick="publishProductAd()">🚀 Slide-এ Live করুন</button>
+      </div>
+
+      <div class="card">
+        <h3>📺 সংরক্ষিত Slide আইটেমসমূহ (Live / Hidden Control)</h3>
+        <div id="adminAdsList" class="ad-grid"></div>
+      </div>
+    </div>
+
+    <div id="admAccountsTab" class="card hidden">
+      <h2>💰 দৈনিক, মাসিক ও বাৎসরিক হিসাব (Financial Summary)</h2>
+      <div class="grid-3" style="margin-bottom:16px;">
+        <div>
+          <label>দৈনিক হিসাবের তারিখ (Daily)</label>
+          <input type="date" id="accDailyDate" onchange="renderAccountsSummary()" />
+        </div>
+        <div>
+          <label>মাসিক হিসাব (Monthly)</label>
+          <input type="month" id="accMonth" onchange="renderAccountsSummary()" />
+        </div>
+        <div>
+          <label>বাৎসরিক হিসাব (Yearly)</label>
+          <input type="number" id="accYear" value="2026" onchange="renderAccountsSummary()" />
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <h3 style="margin:0;">📅 দৈনিক হিসাব (Daily Report — দিন শেষে বিক্রয় ও লাভ)</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="printDailyProfitSheet()">🖨️ Print Profit Sheet</button>
+          <button class="btn btn-success btn-sm" onclick="downloadDailyProfitCSV()">⬇️ Download CSV (Excel)</button>
+        </div>
+      </div>
+      <div class="grid-4" id="dailyStatsGrid" style="margin-bottom:14px;"></div>
+
+      <div class="card" style="background:#f8fafc; margin-bottom:18px;">
+        <h4 style="margin:0 0 10px; color:var(--primary-dark);">📊 নির্বাচিত দিনের Item-wise Sale & Profit Summary</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>পণ্যের নাম</th>
+                <th>বিক্রিত পরিমাণ (Sold Qty)</th>
+                <th>মোট বিক্রয় (Sale ৳)</th>
+                <th>ক্রয়মূল্য (Cost ৳)</th>
+                <th>নিট লাভ (Profit ৳)</th>
+              </tr>
+            </thead>
+            <tbody id="dailyItemWiseBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3>🗓️ মাসিক হিসাব (Monthly Report)</h3>
+      <div class="grid-4" id="monthlyStatsGrid" style="margin-bottom:18px;"></div>
+
+      <h3>📈 বাৎসরিক হিসাব (Yearly Report)</h3>
+      <div class="grid-4" id="yearlyStatsGrid"></div>
+    </div>
+
+    <div id="admSettingsTab" class="card hidden">
+      <h2>⚙️ Admin Panel Settings</h2>
+      <div class="grid-2">
+        <div>
+          <label>Shop Name</label>
+          <input type="text" id="setShopName" />
+        </div>
+        <div>
+          <label>Admin Name</label>
+          <input type="text" id="setOwnerName" />
+        </div>
+        <div>
+          <label>Shop Address</label>
+          <input type="text" id="setShopAddr" />
+        </div>
+        <div>
+          <label>Shop Phone</label>
+          <input type="text" id="setShopPhone" />
+        </div>
+        <div>
+          <label>Admin Login Password / PIN</label>
+          <input type="password" id="setAdminPin" />
+        </div>
+        <div>
+          <label>Top Live Item & Rate Ticker</label>
+          <select id="setTickerEnabled">
+            <option value="true">চালু (Show Top Scrolling Item Rates)</option>
+            <option value="false">বন্ধ (Hide Top Ticker)</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <label>Top Ticker Extra Notice / Offer (ঐচ্ছিক)</label>
+        <input type="text" id="setTickerNotice" placeholder="যেমন: ফ্রি হোম ডেলিভারি সুবিধা চালু আছে!" />
+      </div>
+      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="saveShopSettings()">সেটিংস সেভ করুন</button>
+        <button class="btn btn-outline" onclick="exportBackupJSON()">⬇️ ডাটা ব্যাকআপ ডাউনলোড (JSON)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'mirshorai_store_db_v9';
+  const todayStr = () => new Date().toISOString().split('T')[0];
+
+  const defaultData = {
+    settings: {
+      shopName: 'Mirshorai Store',
+      ownerName: 'Mishkat',
+      address: 'Mirshorai, Chattogram',
+      phone: '01800-000000',
+      isOpen: true,
+      adminPin: '1234',
+      autoSlide: true,
+      tickerEnabled: true,
+      tickerNotice: 'তাজা গ্রোসারি ও নিত্যপ্রয়োজনীয় পণ্য সরাসরি ঘরে পৌঁছে দেওয়া হয়!'
+    },
+    items: [
+      { id: 'ITM-1', name: 'মিনিকেট চাল (Miniket Rice)', unit: 'kg', buyRate: 68, sellRate: 75, stock: 45, alertLevel: 10 },
+      { id: 'ITM-2', name: 'মসুর ডাল (Masoor Dal)', unit: 'kg', buyRate: 125, sellRate: 140, stock: 8, alertLevel: 10 },
+      { id: 'ITM-3', name: 'সয়াবিন তেল (Soybean Oil)', unit: 'liter', buyRate: 162, sellRate: 170, stock: 30, alertLevel: 10 },
+      { id: 'ITM-4', name: 'চিনি (Sugar)', unit: 'kg', buyRate: 120, sellRate: 130, stock: 5, alertLevel: 5 },
+      { id: 'ITM-5', name: 'পেঁয়াজ (Onion)', unit: 'kg', buyRate: 55, sellRate: 65, stock: 25, alertLevel: 10 },
+      { id: 'ITM-6', name: 'লবণ (Iodized Salt)', unit: 'pkt', buyRate: 35, sellRate: 40, stock: 18, alertLevel: 5 }
+    ],
+    orders: [
+      {
+        id: 'ORD-1001',
+        date: todayStr(),
+        customerName: 'আব্দুল করিম',
+        phone: '01811000000',
+        type: 'Home Delivery',
+        address: 'মিরসরাই বাজার রোড',
+        note: 'সন্ধ্যার আগে পাঠাবেন',
+        status: 'Pending',
+        items: [
+          { itemId: 'ITM-1', name: 'মিনিকেট চাল (Miniket Rice)', unit: 'kg', qty: 5, rate: 75, buyRate: 68 },
+          { itemId: 'ITM-2', name: 'মসুর ডাল (Masoor Dal)', unit: 'kg', qty: 2, rate: 140, buyRate: 125 }
+        ],
+        total: 655
+      }
+    ],
+    stockTxns: [
+      { id: 'STK-1', date: todayStr(), itemId: 'ITM-1', type: 'OUT', qty: 12, rate: 75, buyRate: 68, note: 'Regular sale' },
+      { id: 'STK-2', date: todayStr(), itemId: 'ITM-2', type: 'OUT', qty: 6, rate: 140, buyRate: 125, note: 'Regular sale' }
+    ],
+    dues: [
+      { id: 'DUE-1', date: todayStr(), customerName: 'আব্দুল করিম', phone: '01811000000', type: 'DUE', amount: 1200, note: 'মাসিক বাজার বাকি' },
+      { id: 'DUE-2', date: todayStr(), customerName: 'আব্দুল করিম', phone: '01811000000', type: 'PAID', amount: 500, note: 'নগদ পরিশোধ' }
+    ],
+    ads: []
+  };
+
+  let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
+  if (typeof db.settings.autoSlide !== 'boolean') db.settings.autoSlide = true;
+  if (typeof db.settings.tickerEnabled !== 'boolean') db.settings.tickerEnabled = true;
+
+  let cart = [];
+  let activeSlideIdx = 0;
+  let autoSlideTimer = null;
+
+  function saveDB() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    } catch (e) {
+      alert('⚠️ ব্রাউজার স্টোরেজ পূর্ণ হয়ে গেছে। অনুগ্রহ করে পুরনো কিছু ছবি/ভিডিও ডিলিট করে আবার চেষ্টা করুন।');
+    }
+    refreshAllUI();
+  }
+
+  function renderTopLiveTicker() {
+    const bar = document.getElementById('topLiveTicker');
+    const track = document.getElementById('tickerContent');
+    if (!db.settings.tickerEnabled) {
+      bar.classList.add('hidden');
+      return;
+    }
+    bar.classList.remove('hidden');
+
+    const chips = db.items.map(it =>
+      `<span class="ticker-chip">${it.name}: <span>৳ ${it.sellRate}/${it.unit}</span></span>`
+    ).join('');
+    const notice = db.settings.tickerNotice
+      ? `<span class="ticker-chip">📢 <span>${db.settings.tickerNotice}</span></span>`
+      : '';
+
+    const oneLoop = notice + chips;
+    track.innerHTML = oneLoop + oneLoop;
+  }
+
+  function updateHeaderUI() {
+    document.getElementById('hdrShopName').textContent = db.settings.shopName;
+    document.getElementById('hdrOwnerName').textContent = db.settings.ownerName;
+    document.getElementById('admShopLabel').textContent = db.settings.shopName;
+    document.getElementById('admOwnerLabel').textContent = db.settings.ownerName;
+
+    const pill = document.getElementById('liveStatusPill');
+    const txt = document.getElementById('liveStatusText');
+    const banner = document.getElementById('customerClosedBanner');
+    const toggleBtn = document.getElementById('toggleShopBtn');
+
+    if (db.settings.isOpen) {
+      pill.className = 'status-pill status-open';
+      txt.textContent = 'দোকান খোলা আছে (OPEN)';
+      banner.classList.add('hidden');
+      toggleBtn.className = 'btn btn-success';
+      toggleBtn.textContent = '🟢 দোকান এখন খোলা (বন্ধ করতে ক্লিক করুন)';
+    } else {
+      pill.className = 'status-pill status-closed';
+      txt.textContent = 'দোকান বন্ধ আছে (CLOSED)';
+      banner.classList.remove('hidden');
+      toggleBtn.className = 'btn btn-danger';
+      toggleBtn.textContent = '🔴 দোকান এখন বন্ধ (খুলতে ক্লিক করুন)';
+    }
+    renderTopLiveTicker();
+  }
+
+  function toggleShopOpenClose() {
+    db.settings.isOpen = !db.settings.isOpen;
+    saveDB();
+  }
+
+  function switchPortal(mode) {
+    if (mode === 'customer') {
+      document.getElementById('customerPortal').classList.remove('hidden');
+      document.getElementById('adminPortal').classList.add('hidden');
+      document.getElementById('btnCustomerMode').classList.add('active');
+      document.getElementById('btnAdminMode').classList.remove('active');
+      syncAutoSlideTimer();
+    } else {
+      document.getElementById('customerPortal').classList.add('hidden');
+      document.getElementById('adminPortal').classList.remove('hidden');
+      document.getElementById('btnCustomerMode').classList.remove('active');
+      document.getElementById('btnAdminMode').classList.add('active');
+      clearInterval(autoSlideTimer);
+    }
+  }
+
+  function openAdminGate() {
+    const pin = prompt('Admin Password / PIN দিন:');
+    if (pin === db.settings.adminPin) {
+      switchPortal('admin');
+      refreshAllUI();
+    } else if (pin !== null) {
+      alert('ভুল Password দিয়েছেন!');
+    }
+  }
+
+  function showCustTab(tabId, btn) {
+    document.getElementById('custOrderTab').classList.add('hidden');
+    document.getElementById('custDueTab').classList.add('hidden');
+    document.getElementById(tabId).classList.remove('hidden');
+    btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderAdsUI();
+  }
+
+  function showAdmTab(tabId, btn) {
+    ['admOrdersTab', 'admStockTab', 'admDueTab', 'admReorderTab', 'admAdsTab', 'admAccountsTab', 'admSettingsTab'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
+    document.getElementById(tabId).classList.remove('hidden');
+    btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function resizeImageForSlide(file, targetW = 800, targetH = 450) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+
+          const scale = Math.max(targetW / img.width, targetH / img.height);
+          const drawW = img.width * scale;
+          const drawH = img.height * scale;
+          const offsetX = (targetW - drawW) / 2;
+          const offsetY = (targetH - drawH) / 2;
+
+          ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+          resolve(canvas.toDataURL('image/jpeg', 0.60));
+        };
+        img.onerror = reject;
+        img.src = ev.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function readRawFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = ev => resolve(ev.target.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function publishProductAd() {
+    const title = document.getElementById('adTitle').value.trim();
+    const mediaType = document.getElementById('adMediaType').value;
+    const caption = document.getElementById('adCaption').value.trim();
+    const fileInput = document.getElementById('adMediaFile');
+    const files = Array.from(fileInput.files || []);
+
+    if (!title) return alert('স্লাইড / পণ্যের শিরোনাম লিখুন!');
+    if (files.length === 0) return alert('অন্তত একটি Photo বা Video ফাইল সিলেক্ট করুন!');
+
+    let added = 0;
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      const isImg = mediaType === 'image' || f.type.startsWith('image/');
+      const dataUrl = isImg ? await resizeImageForSlide(f, 800, 450) : await readRawFile(f);
+      const slideTitle = files.length > 1 ? `${title} (${i + 1}/${files.length})` : title;
+
+      db.ads.unshift({
+        id: 'AD-' + Date.now() + '-' + i,
+        title: slideTitle,
+        mediaType: isImg ? 'image' : 'video',
+        mediaData: dataUrl,
+        caption,
+        isLive: true,
+        createdAt: todayStr()
+      });
+      added++;
+    }
+
+    activeSlideIdx = 0;
+    document.getElementById('adTitle').value = '';
+    document.getElementById('adCaption').value = '';
+    fileInput.value = '';
+    saveDB();
+    alert(`✅ মোট ${added}টি Slide সফলভাবে Live করা হয়েছে!`);
+  }
+
+  function toggleAutoSlide() {
+    db.settings.autoSlide = !db.settings.autoSlide;
+    saveDB();
+  }
+
+  function syncAutoSlideTimer() {
+    clearInterval(autoSlideTimer);
+    const isCustomerVisible = !document.getElementById('customerPortal').classList.contains('hidden');
+    const liveAds = db.ads.filter(a => a.isLive);
+
+    if (db.settings.autoSlide && isCustomerVisible && liveAds.length > 1) {
+      autoSlideTimer = setInterval(() => {
+        const currentLive = db.ads.filter(a => a.isLive);
+        if (currentLive.length > 1) {
+          activeSlideIdx = (activeSlideIdx + 1) % currentLive.length;
+          renderAdsUI();
+        }
+      }, 4000);
+    }
+  }
+
+  function changeSlide(step) {
+    const liveAds = db.ads.filter(a => a.isLive);
+    if (liveAds.length === 0) return;
+    activeSlideIdx = (activeSlideIdx + step + liveAds.length) % liveAds.length;
+    renderAdsUI();
+    syncAutoSlideTimer();
+  }
+
+  function goToSlide(idx) {
+    activeSlideIdx = idx;
+    renderAdsUI();
+    syncAutoSlideTimer();
+  }
+
+  function toggleAdLive(adId) {
+    const ad = db.ads.find(a => a.id === adId);
+    if (ad) {
+      ad.isLive = !ad.isLive;
+      activeSlideIdx = 0;
+      saveDB();
+    }
+  }
+
+  function deleteAd(adId) {
+    if (!confirm('এই Slide আইটেমটি কি মুছে ফেলতে চান?')) return;
+    db.ads = db.ads.filter(a => a.id !== adId);
+    activeSlideIdx = 0;
+    saveDB();
+  }
+
+  function renderAdsUI() {
+    const liveAds = db.ads.filter(a => a.isLive);
+    const custSec = document.getElementById('customerAdsSection');
+    const slideBox = document.getElementById('customerSlideContainer');
+    const counterBadge = document.getElementById('slideCounterBadge');
+    const autoBtn = document.getElementById('autoPlayToggleBtn');
+
+    if (autoBtn) {
+      if (db.settings.autoSlide) {
+        autoBtn.className = 'btn btn-success btn-sm';
+        autoBtn.textContent = '⏯️ Auto Slide (4s): ON';
+      } else {
+        autoBtn.className = 'btn btn-outline btn-sm';
+        autoBtn.textContent = '⏸️ Auto Slide (4s): OFF';
+      }
+    }
+
+    if (liveAds.length === 0) {
+      custSec.classList.add('hidden');
+      slideBox.innerHTML = '';
+    } else {
+      if (activeSlideIdx >= liveAds.length) activeSlideIdx = 0;
+      const curr = liveAds[activeSlideIdx];
+      custSec.classList.remove('hidden');
+      counterBadge.textContent = `${activeSlideIdx + 1} / ${liveAds.length}`;
+
+      slideBox.innerHTML = `
+        <div class="slide-media-box">
+          ${curr.mediaType === 'video'
+            ? `<video src="${curr.mediaData}" controls autoplay muted loop></video>`
+            : `<img src="${curr.mediaData}" alt="${curr.title}" />`}
+        </div>
+        <div class="slide-footer">
+          <div>
+            <div class="ad-title">${curr.title}</div>
+            <p class="ad-caption">${curr.caption || ''}</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="changeSlide(-1)">⬅️ Prev</button>
+            <div class="slide-dots">
+              ${liveAds.map((_, i) => `<button class="slide-dot ${i === activeSlideIdx ? 'active' : ''}" onclick="goToSlide(${i})" title="Slide ${i + 1}"></button>`).join('')}
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="changeSlide(1)">Next ➡️</button>
+          </div>
+        </div>
+      `;
+    }
+
+    const admList = document.getElementById('adminAdsList');
+    if (db.ads.length === 0) {
+      admList.innerHTML = '<p style="color:var(--muted);">এখনো কোনো Slide Photo বা Video আপলোড করা হয়নি।</p>';
+    } else {
+      admList.innerHTML = db.ads.map(a => `
+        <div class="ad-card">
+          ${a.mediaType === 'video'
+            ? `<video src="${a.mediaData}" controls muted></video>`
+            : `<img src="${a.mediaData}" alt="${a.title}" />`}
+          <div class="ad-title">${a.title}</div>
+          <p class="ad-caption">${a.caption || ''}</p>
+          <div style="margin-top:8px; display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="badge ${a.isLive ? 'badge-green' : 'badge-red'}">${a.isLive ? 'LIVE' : 'HIDDEN'}</span>
+            <button class="btn btn-outline btn-sm" onclick="toggleAdLive('${a.id}')">${a.isLive ? 'Hide করুন' : 'Live করুন'}</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteAd('${a.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    syncAutoSlideTimer();
+  }
+
+  function renderCustomerCatalog() {
+    const q = (document.getElementById('custSearchItem').value || '').toLowerCase();
+    const tbody = document.getElementById('custCatalogBody');
+    tbody.innerHTML = '';
+
+    db.items.filter(it => it.name.toLowerCase().includes(q)).forEach(it => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${it.name}</strong><br><small style="color:var(--muted)">একক: ${it.unit}</small></td>
+        <td>৳ ${it.sellRate} / ${it.unit}</td>
+        <td style="width:105px;">
+          <input type="number" step="0.1" min="0.1" id="qty_${it.id}" placeholder="যেমন: 1" />
+        </td>
+        <td>
+          <button class="btn btn-primary btn-sm" onclick="addToCart('${it.id}')">+ যোগ</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function addToCart(itemId) {
+    const item = db.items.find(i => i.id === itemId);
+    const qtyInput = document.getElementById('qty_' + itemId);
+    const qty = parseFloat(qtyInput.value);
+    if (!qty || qty <= 0) {
+      alert('সঠিক পরিমাণ (kg/qty) লিখুন!');
+      return;
+    }
+    const existing = cart.find(c => c.itemId === itemId);
+    if (existing) {
+      existing.qty += qty;
+    } else {
+      cart.push({
+        itemId: item.id,
+        name: item.name,
+        unit: item.unit,
+        qty,
+        rate: item.sellRate,
+        buyRate: item.buyRate
+      });
+    }
+    qtyInput.value = '';
+    renderCart();
+  }
+
+  function renderCart() {
+    const tbody = document.getElementById('custCartBody');
+    tbody.innerHTML = '';
+    let total = 0;
+    cart.forEach((c, idx) => {
+      const sub = c.qty * c.rate;
+      total += sub;
+      tbody.innerHTML += `
+        <tr>
+          <td>${c.name}</td>
+          <td>${c.qty} ${c.unit}</td>
+          <td>৳ ${sub.toFixed(0)}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="removeCartItem(${idx})">✕</button></td>
+        </tr>
+      `;
+    });
+    document.getElementById('custCartTotal').textContent = total.toFixed(0);
+  }
+
+  function removeCartItem(idx) {
+    cart.splice(idx, 1);
+    renderCart();
+  }
+
+  function toggleDeliveryAddr() {
+    const type = document.getElementById('ordType').value;
+    document.getElementById('ordAddrBox').style.display = type === 'Home Delivery' ? 'block' : 'none';
+  }
+
+  function submitCustomerOrder() {
+    if (cart.length === 0) return alert('আগে কার্টে অন্তত একটি পণ্য যোগ করুন!');
+    const customerName = document.getElementById('ordCustName').value.trim();
+    const phone = document.getElementById('ordCustPhone').value.trim();
+    const type = document.getElementById('ordType').value;
+    const address = document.getElementById('ordAddress').value.trim();
+    const note = document.getElementById('ordNote').value.trim();
+
+    if (!customerName || !phone) return alert('আপনার নাম ও মোবাইল নম্বর দিন!');
+    if (type === 'Home Delivery' && !address) return alert('Home Delivery-র জন্য ঠিকানা দিন!');
+
+    const total = cart.reduce((sum, c) => sum + c.qty * c.rate, 0);
+    db.orders.unshift({
+      id: 'ORD-' + (1000 + db.orders.length + 1),
+      date: todayStr(),
+      customerName,
+      phone,
+      type,
+      address: type === 'Home Delivery' ? address : 'Store Pickup',
+      note,
+      status: 'Pending',
+      items: JSON.parse(JSON.stringify(cart)),
+      total
+    });
+
+    cart = [];
+    renderCart();
+    document.getElementById('ordNote').value = '';
+    saveDB();
+    alert('✅ আপনার অর্ডার সফলভাবে ' + db.settings.shopName + '-এ পাঠানো হয়েছে!');
+  }
+
+  function lookupCustomerSelfDue() {
+    const phone = document.getElementById('custDueLookupPhone').value.trim();
+    const box = document.getElementById('custSelfDueResult');
+    if (!phone) return alert('মোবাইল নম্বর লিখুন!');
+
+    const records = db.dues.filter(d => d.phone === phone);
+    if (records.length === 0) {
+      box.innerHTML = `<p style="color:var(--muted);">এই নম্বরে কোনো হিসাব পাওয়া যায়নি।</p>`;
+      return;
+    }
+
+    let totalDue = 0, totalPaid = 0, running = 0;
+    let rows = records.map(r => {
+      if (r.type === 'DUE') {
+        totalDue += r.amount;
+        running += r.amount;
+      } else {
+        totalPaid += r.amount;
+        running -= r.amount;
+      }
+      return `
+        <tr>
+          <td>${r.date}</td>
+          <td>${r.type === 'DUE' ? '<span class="badge badge-red">বাকি (Due)</span>' : '<span class="badge badge-green">জমা (Paid)</span>'}</td>
+          <td>${r.note || '-'}</td>
+          <td>৳ ${r.amount}</td>
+          <td><strong>৳ ${running}</strong></td>
+        </tr>
+      `;
+    }).join('');
+
+    const balance = totalDue - totalPaid;
+    const latestName = records[records.length - 1].customerName;
+    box.innerHTML = `
+      <div class="preview-box" style="margin-bottom:12px;">
+        <strong>কাস্টমার:</strong> ${latestName} (${phone}) |
+        <strong>মোট বাকি:</strong> ৳${totalDue} |
+        <strong>মোট জমা:</strong> ৳${totalPaid} |
+        <strong style="color:var(--danger); font-size:1.05rem;">বর্তমান নিট বাকি: ৳${balance}</strong>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th>টাকা</th><th>ব্যালেন্স</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderAdminOrders() {
+    const container = document.getElementById('adminOrdersList');
+    if (db.orders.length === 0) {
+      container.innerHTML = '<p>কোনো অর্ডার নেই।</p>';
+      return;
+    }
+
+    container.innerHTML = db.orders.map((ord, oIdx) => {
+      const isPending = ord.status === 'Pending';
+      const itemRows = ord.items.map((oi, iIdx) => {
+        const stockItem = db.items.find(s => s.id === oi.itemId);
+        const currStock = stockItem ? stockItem.stock : 0;
+        const remaining = currStock - oi.qty;
+        const lowWarn = remaining <= (stockItem ? stockItem.alertLevel : 10);
+
+        return `
+          <tr>
+            <td><strong>${oi.name}</strong></td>
+            <td><span class="badge badge-amber">${currStock} ${oi.unit}</span></td>
+            <td>
+              ${isPending
+                ? `<input type="number" step="0.1" value="${oi.qty}" style="width:90px;"
+                    oninput="previewOrderQty(${oIdx}, ${iIdx}, this.value)" /> ${oi.unit}`
+                : `${oi.qty} ${oi.unit}`}
+            </td>
+            <td id="rem_${oIdx}_${iIdx}">
+              ${isPending
+                ? `<strong style="color:${remaining < 0 ? 'red' : (lowWarn ? '#b45309' : 'green')}">
+                    দেওয়ার পর বাকি থাকবে: ${remaining.toFixed(2)} ${oi.unit}
+                    ${lowWarn ? ' ⚠️ (Low Stock!)' : ''}
+                   </strong>`
+                : 'Completed'}
+            </td>
+            <td>৳ ${(oi.qty * oi.rate).toFixed(0)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="card" style="background:#f8fafc;">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <strong>${ord.id}</strong> | তারিখ: ${ord.date} | কাস্টমার: <strong>${ord.customerName}</strong> (${ord.phone})<br>
+              <small>ধরন: <strong>${ord.type}</strong> | ঠিকানা: ${ord.address} | নোট: ${ord.note || '-'}</small>
+            </div>
+            <div>
+              <span class="badge ${isPending ? 'badge-amber' : 'badge-green'}">${ord.status}</span>
+              <strong style="margin-left:8px;">মোট: ৳ ${ord.total.toFixed(0)}</strong>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>পণ্য</th>
+                  <th>বর্তমান স্টক (Available)</th>
+                  <th>অর্ডার / ইস্যু পরিমাণ</th>
+                  <th>দেওয়ার পর অবশিষ্ট স্টক (Remaining Preview)</th>
+                  <th>মূল্য</th>
+                </tr>
+              </thead>
+              <tbody>${itemRows}</tbody>
+            </table>
+          </div>
+          ${isPending ? `
+            <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-success" onclick="completeOrderReceive(${oIdx}, false)">✅ Order Received & স্টক থেকে মাইনাস করুন (Cash)</button>
+              <button class="btn btn-primary" onclick="completeOrderReceive(${oIdx}, true)">📒 Order Received & বাকি খাতায় যোগ করুন (Due)</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function previewOrderQty(oIdx, iIdx, val) {
+    const qty = parseFloat(val) || 0;
+    const oi = db.orders[oIdx].items[iIdx];
+    oi.qty = qty;
+    db.orders[oIdx].total = db.orders[oIdx].items.reduce((s, x) => s + x.qty * x.rate, 0);
+
+    const stockItem = db.items.find(s => s.id === oi.itemId);
+    const currStock = stockItem ? stockItem.stock : 0;
+    const remaining = currStock - qty;
+    const lowWarn = remaining <= (stockItem ? stockItem.alertLevel : 10);
+
+    document.getElementById(`rem_${oIdx}_${iIdx}`).innerHTML = `
+      <strong style="color:${remaining < 0 ? 'red' : (lowWarn ? '#b45309' : 'green')}">
+        দেওয়ার পর বাকি থাকবে: ${remaining.toFixed(2)} ${oi.unit}
+        ${lowWarn ? ' ⚠️ (Low Stock!)' : ''}
+      </strong>
+    `;
+  }
+
+  function completeOrderReceive(oIdx, isDue) {
+    const ord = db.orders[oIdx];
+    for (const oi of ord.items) {
+      const st = db.items.find(i => i.id === oi.itemId);
+      if (st && st.stock < oi.qty) {
+        if (!confirm(`⚠️ "${oi.name}" এর স্টক আছে ${st.stock} ${oi.unit}, কিন্তু দিচ্ছেন ${oi.qty} ${oi.unit}। তবুও কি কনফার্ম করবেন?`)) {
+          return;
+        }
+      }
+    }
+
+    ord.items.forEach(oi => {
+      const st = db.items.find(i => i.id === oi.itemId);
+      const buyRate = st ? st.buyRate : (oi.buyRate || 0);
+      if (st) {
+        st.stock = Math.max(0, +(st.stock - oi.qty).toFixed(2));
+      }
+      db.stockTxns.push({
+        id: 'STK-' + (db.stockTxns.length + 1),
+        date: todayStr(),
+        itemId: oi.itemId,
+        type: 'OUT',
+        qty: oi.qty,
+        rate: oi.rate,
+        buyRate,
+        note: 'Order ' + ord.id
+      });
+    });
+
+    if (isDue) {
+      db.dues.push({
+        id: 'DUE-' + (db.dues.length + 1),
+        date: todayStr(),
+        customerName: ord.customerName,
+        phone: ord.phone,
+        type: 'DUE',
+        amount: ord.total,
+        note: 'Order ' + ord.id + ' বাবদ বাকি'
+      });
+    }
+
+    ord.status = isDue ? 'Received (Due)' : 'Received (Paid)';
+    saveDB();
+    alert('✅ অর্ডার রিসিভ সম্পন্ন হয়েছে এবং স্টক আপডেট হয়েছে!');
+  }
+
+  function renderStockSection() {
+    const sel = document.getElementById('stockInItem');
+    sel.innerHTML = db.items.map(i => `<option value="${i.id}">${i.name} (বর্তমান: ${i.stock} ${i.unit})</option>`).join('');
+    document.getElementById('stockInDate').value = todayStr();
+
+    const tbody = document.getElementById('adminStockTableBody');
+    const lowItems = [];
+
+    tbody.innerHTML = db.items.map(it => {
+      const isLow = it.stock <= it.alertLevel;
+      if (isLow) lowItems.push(`${it.name} (${it.stock} ${it.unit})`);
+      return `
+        <tr class="${isLow ? 'low-stock-row' : ''}">
+          <td><strong>${it.name}</strong></td>
+          <td>${it.unit}</td>
+          <td>৳ ${it.buyRate}</td>
+          <td>৳ ${it.sellRate}</td>
+          <td><strong>${it.stock} ${it.unit}</strong></td>
+          <td>${it.alertLevel} ${it.unit}</td>
+          <td>
+            ${isLow
+              ? '<span class="badge badge-red">🚨 RED ALERT: স্টক শেষের দিকে!</span>'
+              : '<span class="badge badge-green">OK</span>'}
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    const alertBox = document.getElementById('lowStockAlertBox');
+    if (lowItems.length > 0) {
+      alertBox.classList.remove('hidden');
+      alertBox.innerHTML = `🚨 <strong>LOW STOCK RED ALARM:</strong> নিচের পণ্যগুলোর স্টক শেষের দিকে (৫/১০ বা তার কম) — দ্রুত অর্ডার করুন: <br>👉 ${lowItems.join(' | ')}`;
+    } else {
+      alertBox.classList.add('hidden');
+    }
+  }
+
+  function addStockIn() {
+    const itemId = document.getElementById('stockInItem').value;
+    const qty = parseFloat(document.getElementById('stockInQty').value);
+    const rate = parseFloat(document.getElementById('stockInRate').value);
+    const date = document.getElementById('stockInDate').value || todayStr();
+
+    if (!qty || qty <= 0) return alert('সঠিক পরিমাণ দিন!');
+    const item = db.items.find(i => i.id === itemId);
+    item.stock = +(item.stock + qty).toFixed(2);
+    if (rate > 0) item.buyRate = rate;
+
+    db.stockTxns.push({
+      id: 'STK-' + (db.stockTxns.length + 1),
+      date,
+      itemId,
+      type: 'IN',
+      qty,
+      rate: rate || item.buyRate,
+      buyRate: rate || item.buyRate,
+      note: 'Stock Purchase'
+    });
+
+    document.getElementById('stockInQty').value = '';
+    saveDB();
+    alert('✅ স্টকে ' + qty + ' ' + item.unit + ' ' + item.name + ' যোগ হয়েছে!');
+  }
+
+  function createNewItem() {
+    const name = document.getElementById('newItemName').value.trim();
+    const unit = document.getElementById('newItemUnit').value;
+    const sellRate = parseFloat(document.getElementById('newItemSell').value) || 0;
+    const stock = parseFloat(document.getElementById('newItemStock').value) || 0;
+    const alertLevel = parseFloat(document.getElementById('newItemAlert').value) || 10;
+
+    if (!name || sellRate <= 0) return alert('পণ্যের নাম ও বিক্রয় দর দিন!');
+    db.items.push({
+      id: 'ITM-' + (db.items.length + 1),
+      name,
+      unit,
+      buyRate: +(sellRate * 0.9).toFixed(2),
+      sellRate,
+      stock,
+      alertLevel
+    });
+    document.getElementById('newItemName').value = '';
+    saveDB();
+    alert('✅ নতুন পণ্য যুক্ত হয়েছে!');
+  }
+
+  function renderDueLedger() {
+    document.getElementById('dueDate').value = todayStr();
+    const grouped = {};
+    db.dues.forEach(d => {
+      if (!grouped[d.phone]) grouped[d.phone] = { name: d.customerName, phone: d.phone, due: 0, paid: 0, logs: [] };
+      grouped[d.phone].name = d.customerName;
+      if (d.type === 'DUE') grouped[d.phone].due += d.amount;
+      else grouped[d.phone].paid += d.amount;
+      grouped[d.phone].logs.push(d);
+    });
+
+    let totalMarket = 0;
+    const tbody = document.getElementById('adminDueSummaryBody');
+    tbody.innerHTML = Object.values(grouped).map(c => {
+      const bal = c.due - c.paid;
+      totalMarket += bal;
+      return `
+        <tr>
+          <td><strong>${c.name}</strong></td>
+          <td>${c.phone}</td>
+          <td>৳ ${c.due}</td>
+          <td>৳ ${c.paid}</td>
+          <td><strong style="color:${bal > 0 ? 'var(--danger)' : 'var(--success)'}">৳ ${bal}</strong></td>
+          <td><button class="btn btn-outline btn-sm" onclick="viewCustomerDueLogs('${c.phone}')">তারিখভিত্তিক দেখুন</button></td>
+        </tr>
+      `;
+    }).join('');
+    document.getElementById('totalMarketDue').textContent = totalMarket.toFixed(0);
+  }
+
+  function addDueTransaction() {
+    const customerName = document.getElementById('dueCustName').value.trim();
+    const phone = document.getElementById('dueCustPhone').value.trim();
+    const type = document.getElementById('dueEntryType').value;
+    const amount = parseFloat(document.getElementById('dueAmount').value);
+    const date = document.getElementById('dueDate').value || todayStr();
+    const note = document.getElementById('dueNote').value.trim();
+
+    if (!customerName || !phone || !amount || amount <= 0) return alert('সকল তথ্য সঠিকভাবে পূরণ করুন!');
+    db.dues.push({
+      id: 'DUE-' + (db.dues.length + 1),
+      date,
+      customerName,
+      phone,
+      type,
+      amount,
+      note
+    });
+    document.getElementById('dueAmount').value = '';
+    saveDB();
+    alert('✅ বাকি/জমা হিসাব সেভ হয়েছে!');
+  }
+
+  function viewCustomerDueLogs(phone) {
+    const logs = db.dues.filter(d => d.phone === phone);
+    const box = document.getElementById('adminDueDetailBox');
+    let running = 0;
+    const latestName = logs[logs.length - 1].customerName;
+
+    box.innerHTML = `
+      <div class="preview-box">
+        <strong>${latestName} (${phone}) — তারিখভিত্তিক বিস্তারিত লেনদেন:</strong>
+        <table style="margin-top:8px;">
+          <thead><tr><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th>টাকা</th><th>চলমান ব্যালেন্স</th></tr></thead>
+          <tbody>
+            ${logs.map(l => {
+              running += (l.type === 'DUE' ? l.amount : -l.amount);
+              return `
+                <tr>
+                  <td>${l.date}</td>
+                  <td>${l.type === 'DUE' ? 'বাকি যোগ' : 'জমা'}</td>
+                  <td>${l.note || '-'}</td>
+                  <td>৳ ${l.amount}</td>
+                  <td><strong>৳ ${running}</strong></td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderReorderPlanner() {
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    const cutoff = thirtyDaysAgo.toISOString().split('T')[0];
+
+    const tbody = document.getElementById('reorderTableBody');
+    tbody.innerHTML = db.items.map(it => {
+      const last30Usage = db.stockTxns
+        .filter(t => t.itemId === it.id && t.type === 'OUT' && t.date >= cutoff)
+        .reduce((s, t) => s + t.qty, 0);
+
+      const suggested = Math.max(0, Math.ceil(last30Usage - it.stock));
+      return `
+        <tr class="${it.stock <= it.alertLevel ? 'low-stock-row' : ''}">
+          <td><strong>${it.name}</strong></td>
+          <td>${it.stock} ${it.unit}</td>
+          <td><strong>${last30Usage} ${it.unit}</strong></td>
+          <td><span class="badge badge-amber">${suggested} ${it.unit}</span></td>
+          <td style="width:110px;">
+            <input type="number" step="0.5" id="rateEdit_${it.id}" value="${it.sellRate}" />
+          </td>
+          <td style="width:115px;">
+            <input type="number" step="1" id="poQty_${it.id}" value="${suggested > 0 ? suggested : ''}" placeholder="0" />
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function saveUpdatedRates() {
+    db.items.forEach(it => {
+      const newRate = parseFloat(document.getElementById('rateEdit_' + it.id).value);
+      if (newRate > 0) it.sellRate = newRate;
+    });
+    saveDB();
+    alert('✅ সকল পণ্যের নতুন রেট আপডেট হয়েছে!');
+  }
+
+  function generatePurchaseOrderList() {
+    const orderLines = [];
+    db.items.forEach(it => {
+      const qty = parseFloat(document.getElementById('poQty_' + it.id).value) || 0;
+      if (qty > 0) {
+        orderLines.push({ name: it.name, unit: it.unit, qty, estCost: qty * it.buyRate });
+      }
+    });
+
+    const box = document.getElementById('generatedPOBox');
+    if (orderLines.length === 0) {
+      box.innerHTML = '<p style="color:var(--danger);">অর্ডার লিস্টের জন্য অন্তত একটি পণ্যের পরিমাণ লিখুন।</p>';
+      return;
+    }
+
+    const totalEst = orderLines.reduce((s, x) => s + x.estCost, 0);
+    box.innerHTML = `
+      <div class="preview-box">
+        <strong>📋 ${db.settings.shopName} — ক্রয় অর্ডার লিস্ট (তারিখ: ${todayStr()})</strong>
+        <ul style="margin:8px 0;">
+          ${orderLines.map(l => `<li>${l.name}: <strong>${l.qty} ${l.unit}</strong> (আনুমানিক ক্রয়মূল্য: ৳${l.estCost.toFixed(0)})</li>`).join('')}
+        </ul>
+        <strong>মোট আনুমানিক অর্ডার বাজেট: ৳ ${totalEst.toFixed(0)}</strong>
+      </div>
+    `;
+  }
+
+  function getDailyItemSummary(dDate) {
+    const dailyOutTxns = db.stockTxns.filter(t => t.type === 'OUT' && t.date === dDate);
+    const itemMap = {};
+    dailyOutTxns.forEach(t => {
+      const item = db.items.find(i => i.id === t.itemId);
+      const name = item ? item.name : t.itemId;
+      const unit = item ? item.unit : '';
+      const buyR = (typeof t.buyRate === 'number' && t.buyRate > 0) ? t.buyRate : (item ? item.buyRate : 0);
+      if (!itemMap[t.itemId]) {
+        itemMap[t.itemId] = { name, unit, qty: 0, sale: 0, cost: 0 };
+      }
+      itemMap[t.itemId].qty += t.qty;
+      itemMap[t.itemId].sale += t.qty * t.rate;
+      itemMap[t.itemId].cost += t.qty * buyR;
+    });
+    return Object.values(itemMap);
+  }
+
+  function renderAccountsSummary() {
+    const dDate = document.getElementById('accDailyDate').value || todayStr();
+    const mStr = document.getElementById('accMonth').value || todayStr().slice(0, 7);
+    const yStr = String(document.getElementById('accYear').value || new Date().getFullYear());
+
+    const itemRows = getDailyItemSummary(dDate);
+    const dailySales = itemRows.reduce((s, r) => s + r.sale, 0);
+    const dailyCost = itemRows.reduce((s, r) => s + r.cost, 0);
+    const dailyProfit = dailySales - dailyCost;
+
+    document.getElementById('dailyStatsGrid').innerHTML = `
+      <div class="stat-box"><div class="label">বিক্রিত আইটেম সংখ্যা (Items Sold)</div><div class="val">${itemRows.length} টি</div></div>
+      <div class="stat-box"><div class="label">মোট দৈনিক বিক্রয় (Total Sales)</div><div class="val">৳ ${dailySales.toFixed(0)}</div></div>
+      <div class="stat-box"><div class="label">আনুমানিক নিট লাভ (Est. Profit)</div><div class="val" style="color:var(--success);">৳ ${dailyProfit.toFixed(0)}</div></div>
+      <div class="stat-box"><div class="label">বাকি আদায় (Due Collected)</div><div class="val" style="color:var(--primary);">৳ ${db.dues.filter(d => d.type === 'PAID' && d.date === dDate).reduce((s, d) => s + d.amount, 0).toFixed(0)}</div></div>
+    `;
+
+    const itemBody = document.getElementById('dailyItemWiseBody');
+    if (itemRows.length === 0) {
+      itemBody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">এই তারিখে কোনো পণ্য বিক্রির হিসাব পাওয়া যায়নি।</td></tr>';
+    } else {
+      itemBody.innerHTML = itemRows.map(r => {
+        const profit = r.sale - r.cost;
+        return `
+          <tr>
+            <td><strong>${r.name}</strong></td>
+            <td>${r.qty} ${r.unit}</td>
+            <td>৳ ${r.sale.toFixed(0)}</td>
+            <td>৳ ${r.cost.toFixed(0)}</td>
+            <td><strong style="color:${profit >= 0 ? 'var(--success)' : 'var(--danger)'}">৳ ${profit.toFixed(0)}</strong></td>
+          </tr>
+        `;
+      }).join('') + `
+        <tr style="background:#eff6ff; font-weight:800;">
+          <td>মোট (${itemRows.length} আইটেম)</td>
+          <td>—</td>
+          <td>৳ ${dailySales.toFixed(0)}</td>
+          <td>৳ ${dailyCost.toFixed(0)}</td>
+          <td style="color:var(--success);">৳ ${dailyProfit.toFixed(0)}</td>
+        </tr>
+      `;
+    }
+
+    document.getElementById('monthlyStatsGrid').innerHTML = buildPeriodCards(t => t.date.startsWith(mStr), d => d.date.startsWith(mStr));
+    document.getElementById('yearlyStatsGrid').innerHTML = buildPeriodCards(t => t.date.startsWith(yStr), d => d.date.startsWith(yStr));
+  }
+
+  function printDailyProfitSheet() {
+    const dDate = document.getElementById('accDailyDate').value || todayStr();
+    const rows = getDailyItemSummary(dDate);
+    if (rows.length === 0) return alert('এই তারিখে প্রিন্ট করার মতো কোনো বিক্রির ডাটা নেই!');
+
+    let totSale = 0, totCost = 0;
+    const htmlRows = rows.map(r => {
+      const profit = r.sale - r.cost;
+      totSale += r.sale;
+      totCost += r.cost;
+      return `<tr>
+        <td style="border:1px solid #999;padding:8px;">${r.name}</td>
+        <td style="border:1px solid #999;padding:8px;">${r.qty} ${r.unit}</td>
+        <td style="border:1px solid #999;padding:8px;text-align:right;">৳ ${r.sale.toFixed(0)}</td>
+        <td style="border:1px solid #999;padding:8px;text-align:right;">৳ ${r.cost.toFixed(0)}</td>
+        <td style="border:1px solid #999;padding:8px;text-align:right;"><strong>৳ ${profit.toFixed(0)}</strong></td>
+      </tr>`;
+    }).join('');
+
+    const w = window.open('', '_blank', 'width=800,height=600');
+    w.document.write(`
+      <html><head><title>Daily Profit Sheet - ${dDate}</title></head>
+      <body style="font-family:'Segoe UI',sans-serif;padding:24px;">
+        <h2 style="margin:0;">${db.settings.shopName} — Daily Sale & Profit Sheet</h2>
+        <p style="margin:4px 0 14px;">Date: <strong>${dDate}</strong> | Admin: ${db.settings.ownerName}</p>
+        <table style="width:100%;border-collapse:collapse;font-size:14px;">
+          <thead>
+            <tr style="background:#f1f5f9;">
+              <th style="border:1px solid #999;padding:8px;text-align:left;">Item Name</th>
+              <th style="border:1px solid #999;padding:8px;text-align:left;">Sold Qty</th>
+              <th style="border:1px solid #999;padding:8px;text-align:right;">Total Sale</th>
+              <th style="border:1px solid #999;padding:8px;text-align:right;">Total Cost</th>
+              <th style="border:1px solid #999;padding:8px;text-align:right;">Net Profit</th>
+            </tr>
+          </thead>
+          <tbody>${htmlRows}
+            <tr style="background:#eff6ff;font-weight:bold;">
+              <td colspan="2" style="border:1px solid #999;padding:8px;">Grand Total (${rows.length} items)</td>
+              <td style="border:1px solid #999;padding:8px;text-align:right;">৳ ${totSale.toFixed(0)}</td>
+              <td style="border:1px solid #999;padding:8px;text-align:right;">৳ ${totCost.toFixed(0)}</td>
+              <td style="border:1px solid #999;padding:8px;text-align:right;">৳ ${(totSale - totCost).toFixed(0)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </body></html>
+    `);
+    w.document.close();
+    w.print();
+  }
+
+  function downloadDailyProfitCSV() {
+    const dDate = document.getElementById('accDailyDate').value || todayStr();
+    const rows = getDailyItemSummary(dDate);
+    if (rows.length === 0) return alert('এই তারিখে ডাউনলোড করার মতো কোনো বিক্রির ডাটা নেই!');
+
+    let csv = 'Date,Item Name,Sold Qty,Unit,Total Sale (BDT),Total Cost (BDT),Net Profit (BDT)\n';
+    let totSale = 0, totCost = 0;
+    rows.forEach(r => {
+      const profit = r.sale - r.cost;
+      totSale += r.sale;
+      totCost += r.cost;
+      csv += `${dDate},"${r.name}",${r.qty},${r.unit},${r.sale.toFixed(2)},${r.cost.toFixed(2)},${profit.toFixed(2)}\n`;
+    });
+    csv += `${dDate},"TOTAL (${rows.length} items)",,,${totSale.toFixed(2)},${totCost.toFixed(2)},${(totSale - totCost).toFixed(2)}\n`;
+
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Mirshorai_Store_Daily_Profit_${dDate}.csv`;
+    a.click();
+  }
+
+  function buildPeriodCards(txnFilter, dueFilter) {
+    const sales = db.stockTxns.filter(t => t.type === 'OUT' && txnFilter(t)).reduce((s, t) => s + t.qty * t.rate, 0);
+    const purchases = db.stockTxns.filter(t => t.type === 'IN' && txnFilter(t)).reduce((s, t) => s + t.qty * t.rate, 0);
+    const dueAdded = db.dues.filter(d => d.type === 'DUE' && dueFilter(d)).reduce((s, d) => s + d.amount, 0);
+    const dueCollected = db.dues.filter(d => d.type === 'PAID' && dueFilter(d)).reduce((s, d) => s + d.amount, 0);
+
+    return `
+      <div class="stat-box"><div class="label">মোট বিক্রয় (Total Sales)</div><div class="val">৳ ${sales.toFixed(0)}</div></div>
+      <div class="stat-box"><div class="label">মোট ক্রয় (Stock Purchase)</div><div class="val">৳ ${purchases.toFixed(0)}</div></div>
+      <div class="stat-box"><div class="label">নতুন বাকি (Due Given)</div><div class="val" style="color:var(--danger);">৳ ${dueAdded.toFixed(0)}</div></div>
+      <div class="stat-box"><div class="label">বাকি আদায় (Due Collected)</div><div class="val" style="color:var(--success);">৳ ${dueCollected.toFixed(0)}</div></div>
+    `;
+  }
+
+  function loadSettingsForm() {
+    document.getElementById('setShopName').value = db.settings.shopName;
+    document.getElementById('setOwnerName').value = db.settings.ownerName;
+    document.getElementById('setShopAddr').value = db.settings.address;
+    document.getElementById('setShopPhone').value = db.settings.phone;
+    document.getElementById('setAdminPin').value = db.settings.adminPin;
+    document.getElementById('setTickerEnabled').value = String(db.settings.tickerEnabled);
+    document.getElementById('setTickerNotice').value = db.settings.tickerNotice || '';
+  }
+
+  function saveShopSettings() {
+    db.settings.shopName = document.getElementById('setShopName').value.trim() || 'Mirshorai Store';
+    db.settings.ownerName = document.getElementById('setOwnerName').value.trim() || 'Mishkat';
+    db.settings.address = document.getElementById('setShopAddr').value.trim();
+    db.settings.phone = document.getElementById('setShopPhone').value.trim();
+    db.settings.adminPin = document.getElementById('setAdminPin').value.trim() || '1234';
+    db.settings.tickerEnabled = document.getElementById('setTickerEnabled').value === 'true';
+    db.settings.tickerNotice = document.getElementById('setTickerNotice').value.trim();
+    saveDB();
+    alert('✅ Admin Settings আপডেট হয়েছে!');
+  }
+
+  function exportBackupJSON() {
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Mirshorai_Store_Backup_${todayStr()}.json`;
+    a.click();
+  }
+
+  function refreshAllUI() {
+    updateHeaderUI();
+    renderAdsUI();
+    renderCustomerCatalog();
+    renderCart();
+    renderAdminOrders();
+    renderStockSection();
+    renderDueLedger();
+    renderReorderPlanner();
+    renderAccountsSummary();
+    loadSettingsForm();
+  }
+
+  document.getElementById('accDailyDate').value = todayStr();
+  document.getElementById('accMonth').value = todayStr().slice(0, 7);
+  refreshAllUI();
+</script>
+</body>
+</html>
