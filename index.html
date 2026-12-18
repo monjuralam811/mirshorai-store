@@ -356,7 +356,7 @@
     </div>
 
     <div id="admOrdersTab" class="card">
-      <h2>কাস্টমার অর্ডার লিস্ট & অর্ডার Edit / রিসিভ / ডেলিভারি</h2>
+      <h2>কাস্টমার অর্ডার লিস্ট & অর্ডার রিসিভ / ডেলিভারি</h2>
       <div id="adminOrdersList"></div>
     </div>
 
@@ -470,7 +470,7 @@
       <div class="card">
         <h3>🎞️ Slide Photo / Video Upload Setup</h3>
         <p style="font-size:0.85rem; color:var(--muted);">
-          ছবিগুলো অটো হালকা সাইজে (480×270) অপ্টিমাইজ হয়ে সেভ হয়, যাতে ব্রাউজার স্টোরেজ না ভরে। আপলোডের পর <strong>☁️ Push To Sheet</strong> দিন।
+          সব ডিভাইসে স্লাইড ছবি/ভিডিও দেখাতে আপলোডের পর <strong>☁️ Push To Sheet</strong> দিন (অটো-পুশও চালু থাকে)। বড় ভিডিওর বদলে ছবি বা ছোট ক্লিপ ব্যবহার করুন।
         </p>
         <div class="grid-2">
           <div><label>স্লাইড শিরোনাম *</label><input type="text" id="adTitle" placeholder="যেমন: তাজা গ্রোসারি অফার" /></div>
@@ -555,6 +555,7 @@
 <script>
   const SHEET_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyX3H4mak3ZB5FD6uTwJwSwb3OnSS2xqv0JKkcfMsCfy69Rf5VsQ15Aw1XpCP9LkSCTjg/exec';
   const STORAGE_KEY = 'mirshorai_store_db_v11';
+  const AUTO_PULL_INTERVAL_MS = 60000;
 
   const todayStr = () => new Date().toISOString().split('T')[0];
   const normalizePhone = (p) => String(p || '').replace(/[^\d]/g, '').replace(/^88/, '');
@@ -612,7 +613,9 @@
   let cart = [];
   let activeSlideIdx = 0;
   let autoSlideTimer = null;
+  let autoPullTimer = null;
   let isSyncing = false;
+  let isPulling = false;
 
   function updateSheetBadge(text, typeClass = 'badge-amber') {
     const b = document.getElementById('sheetSyncBadge');
@@ -648,16 +651,17 @@
   }
 
   async function syncFromGoogleSheet(showNotice = false) {
-    if (!SHEET_WEB_APP_URL) return;
+    if (!SHEET_WEB_APP_URL || isPulling || isSyncing) return;
+    isPulling = true;
     try {
-      updateSheetBadge('Sheet: Loading...', 'badge-amber');
+      if (showNotice) updateSheetBadge('Sheet: Loading...', 'badge-amber');
       const res = await fetch(SHEET_WEB_APP_URL, { cache: 'no-store' });
       const json = await res.json();
       if (json && json.ok && json.data) {
         const remote = json.data;
         const localTs = db.updatedAt || 0;
         const remoteTs = remote.updatedAt || 0;
-        if (remoteTs >= localTs || showNotice) {
+        if (remoteTs > localTs || showNotice) {
           db = Object.assign(cloneDefault(), remote, {
             settings: Object.assign(cloneDefault().settings, remote.settings || {}),
             items: Array.isArray(remote.items) ? remote.items : cloneDefault().items,
@@ -666,17 +670,29 @@
             dues: Array.isArray(remote.dues) ? remote.dues : [],
             ads: Array.isArray(remote.ads) ? remote.ads : []
           });
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch {}
           refreshAllUI();
         }
         updateSheetBadge('Sheet: Synced ✓', 'badge-green');
-        if (showNotice) alert('✅ Google Sheet থেকে সর্বশেষ ডাটা লোড হয়েছে!');
+        if (showNotice) alert('✅ Google Sheet থেকে সর্বশেষ ডাটা (স্লাইডসহ) লোড হয়েছে!');
       } else {
         updateSheetBadge('Sheet: Ready', 'badge-green');
       }
     } catch {
       updateSheetBadge('Sheet: Ready (Local)', 'badge-amber');
+    } finally {
+      isPulling = false;
     }
+  }
+
+  function startCustomerAutoPull() {
+    clearInterval(autoPullTimer);
+    autoPullTimer = setInterval(() => {
+      const isCustomerVisible = !document.getElementById('customerPortal').classList.contains('hidden');
+      if (isCustomerVisible && !document.hidden) {
+        syncFromGoogleSheet(false);
+      }
+    }, AUTO_PULL_INTERVAL_MS);
   }
 
   function saveDB() {
@@ -749,6 +765,7 @@
       document.getElementById('btnCustomerMode').classList.add('active');
       document.getElementById('btnAdminMode').classList.remove('active');
       syncAutoSlideTimer();
+      syncFromGoogleSheet(false);
     } else {
       document.getElementById('customerPortal').classList.add('hidden');
       document.getElementById('adminPortal').classList.remove('hidden');
@@ -985,7 +1002,10 @@
 
   function renderAdminOrders() {
     const container = document.getElementById('adminOrdersList');
-    if (!db.orders.length) { container.innerHTML = '<p style="color:var(--muted);">এখনো কোনো অর্ডার নেই।</p>'; return; }
+    if (!db.orders.length) {
+      container.innerHTML = '<p style="color:var(--muted);">এখনো কোনো অর্ডার নেই।</p>';
+      return;
+    }
     container.innerHTML = db.orders.map((ord, oIdx) => {
       const isPending = ord.status === 'Pending';
       const itemRows = ord.items.map((oi, iIdx) => {
@@ -1003,6 +1023,7 @@
           <td>${isPending ? `<button class="btn btn-danger btn-sm" onclick="removeOrderItem(${oIdx},${iIdx})">✕ Remove</button>` : '-'}</td>
         </tr>`;
       }).join('');
+
       return `<div class="card" style="background:#f8fafc;">
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
           <div><strong>${ord.id}</strong> | ${ord.date} | <strong>${ord.customerName}</strong> (${ord.phone})<br><small>${ord.type} | ${ord.address} | ${ord.note || '-'}</small></div>
@@ -1248,10 +1269,17 @@
     renderReorderPlanner(); renderAccountsSummary(); loadSettingsForm();
   }
 
+  document.addEventListener('visibilitychange', () => {
+    const isCustomerVisible = !document.getElementById('customerPortal').classList.contains('hidden');
+    if (!document.hidden && isCustomerVisible) syncFromGoogleSheet(false);
+  });
+  window.addEventListener('online', () => syncFromGoogleSheet(false));
+
   document.getElementById('accDailyDate').value = todayStr();
   document.getElementById('accMonth').value = todayStr().slice(0, 7);
   refreshAllUI();
   syncFromGoogleSheet(false);
+  startCustomerAutoPull();
 </script>
 </body>
 </html>
